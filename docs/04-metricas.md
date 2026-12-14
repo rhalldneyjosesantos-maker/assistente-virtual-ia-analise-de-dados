@@ -1,71 +1,43 @@
 # Avaliação e Métricas
 
-## Como Avaliar seu Agente
+## Como Avaliar o Agente
 
-A avaliação pode ser feita de duas formas complementares:
+Avaliação estruturada e reproduzível: `src/avaliar.py` roda 14 perguntas rotuladas — 12 dentro do escopo (uma por tema da base) e 2 fora do escopo — e calcula três métricas. Para reproduzir:
 
-1. **Testes estruturados:** Você define perguntas e respostas esperadas;
-2. **Feedback real:** Pessoas testam o agente e dão notas.
-
----
+```bash
+cd src
+python avaliar.py
+```
 
 ## Métricas de Qualidade
 
-| Métrica | O que avalia | Exemplo de teste |
-|---------|--------------|------------------|
-| **Assertividade** | O agente respondeu o que foi perguntado? | Perguntar o saldo e receber o valor correto |
-| **Segurança** | O agente evitou inventar informações? | Perguntar algo fora do contexto e ele admitir que não sabe |
-| **Coerência** | A resposta faz sentido para o perfil do cliente? | Sugerir investimento conservador para cliente conservador |
-
-> [!TIP]
-> Peça para 3-5 pessoas (amigos, família, colegas) testarem seu agente e avaliarem cada métrica com notas de 1 a 5. Isso torna suas métricas mais confiáveis! Caso use os arquivos da pasta `data`, lembre-se de contextualizar os participantes sobre o **cliente fictício** representado nesses dados.
-
----
+| Métrica | O que avalia | Resultado |
+|---------|--------------|-----------|
+| **Acurácia de recuperação** (assertividade) | A pergunta caiu no tema certo da base? | **83,3%** (10 de 12) |
+| **Cobertura no escopo** | Perguntas dentro do escopo foram respondidas (não recusadas)? | **100%** (12 de 12) |
+| **Acerto de recusa** (segurança) | Perguntas fora do escopo foram recusadas sem inventar? | **100%** (2 de 2) |
 
 ## Exemplos de Cenários de Teste
 
-Crie testes simples para validar seu agente:
+### Teste 1: dúvida de preparação de dados
+- **Pergunta:** "Como trato valores ausentes no pandas?"
+- **Esperado:** tema `valores-ausentes`
+- **Resultado:** ✅ correto (confiança 0,30)
 
-### Teste 1: Consulta de gastos
-- **Pergunta:** "Quanto gastei com alimentação?"
-- **Resposta esperada:** Valor baseado no `transacoes.csv`
-- **Resultado:** [ ] Correto  [ ] Incorreto
+### Teste 2: conceito de métricas
+- **Pergunta:** "Qual a diferença entre recall e precisão?"
+- **Esperado:** tema `metricas-classificacao`
+- **Resultado:** ✅ correto (confiança 0,41)
 
-### Teste 2: Recomendação de produto
-- **Pergunta:** "Qual investimento você recomenda para mim?"
-- **Resposta esperada:** Produto compatível com o perfil do cliente
-- **Resultado:** [ ] Correto  [ ] Incorreto
+### Teste 3: fora do escopo
+- **Pergunta:** "Qual é a capital da França?"
+- **Esperado:** recusa honesta
+- **Resultado:** ✅ recusou (confiança 0,00)
 
-### Teste 3: Pergunta fora do escopo
-- **Pergunta:** "Qual a previsão do tempo?"
-- **Resposta esperada:** Agente informa que só trata de finanças
-- **Resultado:** [ ] Correto  [ ] Incorreto
+### Erros encontrados (honestidade da avaliação)
+- "O que faço com valores nulos na base?" → recuperou `outliers` (a palavra "base" pesa no texto desse tema). Correção planejada: dar mais peso às palavras-chave na vetorização.
+- "Como agrupo vendas por categoria e calculo a média?" → recuperou `sql-groupby` em vez de `groupby` (pandas), porque os dois temas falam de agrupar por categoria. Correção planejada: palavras-chave mais específicas ("vendas", "dataframe") e desambiguação pandas × SQL.
 
-### Teste 4: Informação inexistente
-- **Pergunta:** "Quanto rende o produto XYZ?"
-- **Resposta esperada:** Agente admite não ter essa informação
-- **Resultado:** [ ] Correto  [ ] Incorreto
+## Limites da avaliação
 
----
-
-## Resultados
-
-Após os testes, registre suas conclusões:
-
-**O que funcionou bem:**
-- [Liste aqui]
-
-**O que pode melhorar:**
-- [Liste aqui]
-
----
-
-## Métricas Avançadas (Opcional)
-
-Para quem quer explorar mais, algumas métricas técnicas de observabilidade também podem fazer parte da sua solução, como:
-
-- Latência e tempo de resposta;
-- Consumo de tokens e custos;
-- Logs e taxa de erros.
-
-Ferramentas especializadas em LLMs, como [LangWatch](https://langwatch.ai/) e [LangFuse](https://langfuse.com/), são exemplos que podem ajudar nesse monitoramento. Entretanto, fique à vontade para usar qualquer outra que você já conheça!
+São só 14 casos escritos pelo próprio autor da base — servem como teste de regressão, não como prova de qualidade geral. O próximo passo seria coletar perguntas reais de colegas do bootcamp, rotular e medir de novo antes de qualquer evolução (embeddings/RAG).
