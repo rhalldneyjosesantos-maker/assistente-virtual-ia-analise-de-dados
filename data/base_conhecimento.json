@@ -1,0 +1,98 @@
+[
+  {
+    "id": "pandas-leitura",
+    "titulo": "Ler arquivos com pandas",
+    "palavras_chave": ["pandas", "read_csv", "csv", "excel", "carregar", "arquivo", "dataframe"],
+    "resposta": "Use pd.read_csv('arquivo.csv') para CSV e pd.read_excel('arquivo.xlsx') para Excel. Depois confira df.head(), df.shape, df.dtypes e df.info() antes de analisar: isso mostra tamanho, tipos e possíveis colunas lidas como texto.",
+    "proximo_passo": "Rodar df.info() e df.describe() para conhecer a base.",
+    "fonte": "data/base_conhecimento.json#pandas-leitura"
+  },
+  {
+    "id": "valores-ausentes",
+    "titulo": "Tratar valores ausentes",
+    "palavras_chave": ["ausentes", "nulos", "nan", "faltantes", "fillna", "dropna", "imputacao", "mediana"],
+    "resposta": "Primeiro meça com df.isna().sum() e a proporção por coluna. Poucos ausentes e sem padrão: remover com dropna pode bastar. Em coluna numérica importante, imputar a mediana (fillna(df['col'].median())) costuma ser mais robusto que a média. Nunca preencha sem registrar a decisão, porque isso muda a análise.",
+    "proximo_passo": "Comparar a distribuição antes e depois do tratamento.",
+    "fonte": "data/base_conhecimento.json#valores-ausentes"
+  },
+  {
+    "id": "groupby",
+    "titulo": "Agrupar e agregar com groupby",
+    "palavras_chave": ["groupby", "agrupar", "agregar", "media", "soma", "categoria", "pandas"],
+    "resposta": "df.groupby('categoria')['valor'].agg(['sum', 'mean', 'count']) resume uma métrica por grupo. Use reset_index() para voltar a ter um DataFrame comum e sort_values() para ordenar o resultado pelo que importa.",
+    "proximo_passo": "Plotar o resultado agrupado em barras para comparar os grupos.",
+    "fonte": "data/base_conhecimento.json#groupby"
+  },
+  {
+    "id": "sql-join",
+    "titulo": "JOIN em SQL",
+    "palavras_chave": ["sql", "join", "inner", "left", "tabelas", "chave", "relacionar"],
+    "resposta": "JOIN combina tabelas por uma chave comum. INNER JOIN mantém só linhas com correspondência dos dois lados; LEFT JOIN mantém todas as linhas da tabela da esquerda e preenche com NULL onde não há par. Exemplo: SELECT * FROM pedidos p LEFT JOIN clientes c ON c.id = p.cliente_id.",
+    "proximo_passo": "Conferir quantas linhas o JOIN gerou para detectar duplicações.",
+    "fonte": "data/base_conhecimento.json#sql-join"
+  },
+  {
+    "id": "sql-groupby",
+    "titulo": "WHERE, GROUP BY e HAVING em SQL",
+    "palavras_chave": ["sql", "where", "group", "having", "filtro", "agregacao", "count"],
+    "resposta": "WHERE filtra linhas antes de agrupar; GROUP BY forma os grupos; HAVING filtra depois da agregação. Exemplo: SELECT categoria, COUNT(*) AS total FROM vendas WHERE ano = 2026 GROUP BY categoria HAVING COUNT(*) > 10.",
+    "proximo_passo": "Ordenar com ORDER BY total DESC para ver os maiores grupos.",
+    "fonte": "data/base_conhecimento.json#sql-groupby"
+  },
+  {
+    "id": "visualizacao",
+    "titulo": "Escolher o gráfico certo",
+    "palavras_chave": ["grafico", "visualizacao", "barras", "linha", "dispersao", "histograma", "matplotlib", "seaborn"],
+    "resposta": "Comparação entre categorias: barras. Evolução no tempo: linha. Distribuição de uma variável: histograma ou boxplot. Relação entre duas variáveis numéricas: dispersão. Título, eixos nomeados e unidade são obrigatórios para o gráfico se explicar sozinho.",
+    "proximo_passo": "Escrever a conclusão do gráfico em uma frase antes de apresentá-lo.",
+    "fonte": "data/base_conhecimento.json#visualizacao"
+  },
+  {
+    "id": "outliers",
+    "titulo": "Outliers: detectar e decidir",
+    "palavras_chave": ["outliers", "outlier", "extremos", "boxplot", "iqr", "anomalia"],
+    "resposta": "Detecte com boxplot ou pelo intervalo interquartil (IQR): valores abaixo de Q1 - 1,5*IQR ou acima de Q3 + 1,5*IQR são candidatos. Antes de remover, investigue: pode ser erro de digitação, mas também pode ser o caso mais importante da base, como uma fraude.",
+    "proximo_passo": "Documentar quantos outliers existem e o que foi feito com eles.",
+    "fonte": "data/base_conhecimento.json#outliers"
+  },
+  {
+    "id": "train-test",
+    "titulo": "Separar treino e teste",
+    "palavras_chave": ["treino", "teste", "train_test_split", "stratify", "vazamento", "split"],
+    "resposta": "Separe treino e teste antes de qualquer ajuste, com train_test_split(test_size=0.2, random_state=42). Em classificação desbalanceada, use stratify=y para manter a proporção das classes. Ajuste scaler e imputação só no treino para não vazar informação do teste.",
+    "proximo_passo": "Guardar o teste para a avaliação final, sem usá-lo para escolher o modelo.",
+    "fonte": "data/base_conhecimento.json#train-test"
+  },
+  {
+    "id": "desbalanceamento",
+    "titulo": "Classes desbalanceadas",
+    "palavras_chave": ["desbalanceamento", "desbalanceada", "fraude", "minoria", "class_weight", "balanceado", "raro"],
+    "resposta": "Quando uma classe é rara (ex.: 0,17% de fraude), acurácia engana: prever sempre a classe majoritária acerta quase tudo e não detecta nada. Use class_weight='balanced', divisão estratificada e avalie precisão, recall e F1 da classe rara, além da curva precisão-recall.",
+    "proximo_passo": "Testar limiares de decisão diferentes e medir o custo de cada um.",
+    "fonte": "data/base_conhecimento.json#desbalanceamento"
+  },
+  {
+    "id": "metricas-classificacao",
+    "titulo": "Precisão, recall e F1",
+    "palavras_chave": ["precisao", "recall", "f1", "metricas", "classificacao", "confusao", "roc", "auc"],
+    "resposta": "Precisão é, dos alertas gerados, quantos estavam certos. Recall é, dos casos reais positivos, quantos foram capturados. F1 é a média harmônica dos dois. Se perder um caso custa mais que um alerta falso, priorize recall; se a fila de revisão é pequena, priorize precisão.",
+    "proximo_passo": "Montar a matriz de confusão para ver os erros em números absolutos.",
+    "fonte": "data/base_conhecimento.json#metricas-classificacao"
+  },
+  {
+    "id": "metricas-regressao",
+    "titulo": "Métricas de regressão",
+    "palavras_chave": ["regressao", "mae", "rmse", "r2", "erro", "prever", "valor"],
+    "resposta": "MAE é o erro médio absoluto, na unidade da variável. RMSE penaliza erros grandes mais fortemente. R² mostra quanto da variação o modelo explica em relação a prever sempre a média. Compare sempre com um baseline simples antes de comemorar o resultado.",
+    "proximo_passo": "Plotar previsto contra real para enxergar onde o modelo erra.",
+    "fonte": "data/base_conhecimento.json#metricas-regressao"
+  },
+  {
+    "id": "pipeline",
+    "titulo": "Pipeline e GridSearchCV",
+    "palavras_chave": ["pipeline", "gridsearchcv", "hiperparametros", "scaler", "validacao", "cruzada", "sklearn"],
+    "resposta": "Pipeline encadeia preparação e modelo (ex.: StandardScaler + LogisticRegression) para que o ajuste aconteça só dentro de cada fold. GridSearchCV testa combinações de hiperparâmetros com validação cruzada; escolha a métrica de seleção (scoring) pelo objetivo do problema, como recall em fraude.",
+    "proximo_passo": "Registrar os melhores parâmetros e a métrica usada na busca.",
+    "fonte": "data/base_conhecimento.json#pipeline"
+  }
+]
